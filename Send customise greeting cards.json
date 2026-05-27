@@ -1,0 +1,195 @@
+{
+  "name": "Send customise greeting cards",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        72
+      ],
+      "id": "5c320980-fa86-494b-8ab1-7d71eab1c170",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ocam1iw7NMuCQk_h6BPWfvxvVTyv40uIhCZcTB2pVcE",
+          "mode": "list",
+          "cachedResultName": "customer list",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ocam1iw7NMuCQk_h6BPWfvxvVTyv40uIhCZcTB2pVcE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ocam1iw7NMuCQk_h6BPWfvxvVTyv40uIhCZcTB2pVcE/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        72
+      ],
+      "id": "57ae120e-f399-4c11-933a-836e2789aebd",
+      "name": "Get row(s) in sheet",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mza2XirL5wZDwKC9",
+          "name": "Google Sheets Penang April 26"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        448,
+        72
+      ],
+      "id": "59bf0bb2-a535-44ba-87a5-9dbe33dec6b7",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "Selamat Hari Raya Haji from AI365",
+        "message": "=Dear  {{ $('Get row(s) in sheet').item.json.pic_name }},\n\nSelamat Hari Raya Haji.\n\nWishing you, your team at {{ $('Get row(s) in sheet').item.json.company_name }}, and your families a blessed and meaningful celebration.\n\nMay this special occasion bring peace, gratitude, happiness, and togetherness to everyone.\n\nWarm wishes from all of us.",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "data"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        72
+      ],
+      "id": "b557ae5e-b4e7-4bfe-a89b-5341378562ab",
+      "name": "Create a draft",
+      "webhookId": "8ba6bb3c-506c-4ecf-96ef-e7d11c16224d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "wV9rXigffX4njenb",
+          "name": "Gmail account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-image",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-image (Nano Banana)"
+        },
+        "prompt": "=You are an assistant of your company AI365.\n\nTask: Generate a professional Hari Raya Haji greeting card.\n\nKey Facts (Follow strictly):\n- The greeting card is **FROM**: Dr. Lau Cher Han of **your company** (AI365)\n- The greeting card is **TO**: Our client company {{ $json.company_name }}\n- Attention to: {{ $json.pic_name }}\n- The client is in the {{ $json.industry }} industry\n\nVery Important Rules:\n- Never call {{ $json.company_name }} as \"my company\" or \"our company\"\n- Always clearly distinguish between my company ([INSERT YOUR COMPANY NAME HERE]) and the client company ({{ $json.company_name }})\n- The card must show it is sent from my company to the client company\n- Do not mix up the two companies at any point\n\nGenerate a warm, respectful, and professional Hari Raya Haji greeting card with a theme suitable for a {{ $json.industry }} company.\n\nDo not need to write the greeting message. Do not need to add logo for any of the company.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "ff97c33a-c087-4052-a58e-46deda24c04d",
+      "name": "Generate an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "LoG7WNLWsr0zRIbH",
+          "name": "Google Gemini(PaLM) Api account 4"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ab1d0bfc-ffb2-4176-86ec-a17723715639",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c666dd23b11fbc346a6069a91dd7051ae76c0e8b12d577c753091cfb5d16ff4c"
+  },
+  "id": "BpmiTWh4PUTCKZ5l",
+  "tags": []
+}
